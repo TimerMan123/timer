@@ -1,0 +1,273 @@
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Timer</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f8faf9;
+        --text: #101312;
+        --muted: rgba(16, 19, 18, 0.46);
+        --button: rgba(255, 255, 255, 0.72);
+        --button-border: rgba(16, 19, 18, 0.11);
+        --button-hover: rgba(46, 196, 166, 0.16);
+        --shadow: 0 18px 46px rgba(16, 19, 18, 0.12);
+      }
+
+      :root.dark {
+        color-scheme: dark;
+        --bg: #101312;
+        --text: #f5f7f6;
+        --muted: rgba(245, 247, 246, 0.42);
+        --button: rgba(30, 34, 33, 0.74);
+        --button-border: rgba(245, 247, 246, 0.12);
+        --button-hover: rgba(69, 214, 186, 0.16);
+        --shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Helvetica, Arial, sans-serif;
+        transition:
+          background 220ms ease,
+          color 220ms ease;
+      }
+
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px clamp(18px, 4vw, 44px);
+        pointer-events: none;
+      }
+
+      .icon,
+      button {
+        display: grid;
+        width: 46px;
+        height: 46px;
+        place-items: center;
+        border: 1px solid var(--button-border);
+        border-radius: 999px;
+        background: var(--button);
+        color: var(--text);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(16px);
+      }
+
+      button {
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        pointer-events: auto;
+        transition:
+          transform 160ms ease,
+          background 180ms ease,
+          border-color 180ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        background: var(--button-hover);
+      }
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      main {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 92px 18px 54px;
+      }
+
+      .timer {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: clamp(4px, 1vw, 12px);
+        width: min(1180px, 100%);
+        font-size: clamp(3rem, 13vw, 10.5rem);
+        font-weight: 400;
+        line-height: 0.95;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .timer span {
+        display: inline-block;
+        min-width: 1.55em;
+        text-align: center;
+      }
+
+      .timer .ms {
+        min-width: 2.25em;
+      }
+
+      .timer .divider {
+        min-width: auto;
+        color: var(--muted);
+      }
+
+      .controls {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(20px, 5vw, 42px);
+        display: flex;
+        gap: 14px;
+        transform: translateX(-50%);
+      }
+
+      @media (max-width: 680px) {
+        .timer {
+          font-size: clamp(2.05rem, 12vw, 5rem);
+          gap: 2px;
+        }
+
+        .timer span {
+          min-width: 1.35em;
+        }
+
+        .timer .ms {
+          min-width: 2em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 2h4" />
+          <path d="M12 14l3-3" />
+          <path d="M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z" />
+        </svg>
+      </div>
+
+      <button class="theme" type="button" aria-label="Theme wechseln" title="Theme wechseln">
+        <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3a6 6 0 0 0 9 7.5A9 9 0 1 1 12 3Z" />
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <div class="timer" aria-label="Timer">
+        <span id="days">00</span>
+        <span class="divider">:</span>
+        <span id="hours">00</span>
+        <span class="divider">:</span>
+        <span id="minutes">00</span>
+        <span class="divider">:</span>
+        <span id="seconds">00</span>
+        <span class="divider">:</span>
+        <span class="ms" id="milliseconds">000</span>
+      </div>
+    </main>
+
+    <div class="controls">
+      <button id="startButton" type="button" aria-label="Start" title="Start">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7Z" />
+        </svg>
+      </button>
+      <button id="pauseButton" type="button" aria-label="Pause" title="Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+        </svg>
+      </button>
+      <button id="stopButton" type="button" aria-label="Stopp" title="Stopp">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 6h12v12H6z" />
+        </svg>
+      </button>
+    </div>
+
+    <script>
+      const root = document.documentElement;
+      const themeButton = document.querySelector(".theme");
+      const themeIcon = document.querySelector(".theme-icon");
+      const fields = {
+        days: document.querySelector("#days"),
+        hours: document.querySelector("#hours"),
+        minutes: document.querySelector("#minutes"),
+        seconds: document.querySelector("#seconds"),
+        milliseconds: document.querySelector("#milliseconds"),
+      };
+
+      let saved = 0;
+      let start = 0;
+      let frame = null;
+
+      function pad(value, size) {
+        return String(value).padStart(size, "0");
+      }
+
+      function draw(ms) {
+        fields.days.textContent = pad(Math.floor(ms / 86400000), 2);
+        fields.hours.textContent = pad(Math.floor((ms % 86400000) / 3600000), 2);
+        fields.minutes.textContent = pad(Math.floor((ms % 3600000) / 60000), 2);
+        fields.seconds.textContent = pad(Math.floor((ms % 60000) / 1000), 2);
+        fields.milliseconds.textContent = pad(ms % 1000, 3);
+      }
+
+      function tick() {
+        draw(saved + Date.now() - start);
+        frame = requestAnimationFrame(tick);
+      }
+
+      function startTimer() {
+        if (frame) return;
+        start = Date.now();
+        frame = requestAnimationFrame(tick);
+      }
+
+      function pauseTimer() {
+        if (!frame) return;
+        saved += Date.now() - start;
+        cancelAnimationFrame(frame);
+        frame = null;
+        draw(saved);
+      }
+
+      function stopTimer() {
+        if (frame) cancelAnimationFrame(frame);
+        frame = null;
+        saved = 0;
+        start = 0;
+        draw(0);
+      }
+
+      function setTheme(dark) {
+        root.classList.toggle("dark", dark);
+        themeIcon.innerHTML = dark
+          ? '<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />'
+          : '<path d="M12 3a6 6 0 0 0 9 7.5A9 9 0 1 1 12 3Z" />';
+      }
+
+      document.querySelector("#startButton").addEventListener("click", startTimer);
+      document.querySelector("#pauseButton").addEventListener("click", pauseTimer);
+      document.querySelector("#stopButton").addEventListener("click", stopTimer);
+      themeButton.addEventListener("click", () => setTheme(!root.classList.contains("dark")));
+
+      draw(0);
+    </script>
+  </body>
+</html>
